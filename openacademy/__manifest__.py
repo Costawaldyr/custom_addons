@@ -19,6 +19,7 @@
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'data/sequence.xml',          # données : avant ou après les vues, peu importe ici
         'views/session_views.xml',          # 2. vues et actions
         'views/course_views.xml',         
         'views/contact_views.xml',

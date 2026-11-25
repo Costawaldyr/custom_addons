@@ -5,8 +5,18 @@ from odoo import fields, models
 class Course(models.Model):
     # Le nom technique : c'est lui qu'on utilise partout (relations, CSV, XML, self.env[...])
     _name = 'openacademy.course'
+
+    # Liste de tuples : (nom de la contrainte, définition SQL, message d'erreur)
+    # Odoo crée en base : ALTER TABLE openacademy_course ADD CONSTRAINT
+    #                     openacademy_course_name_unique UNIQUE(name)
+    _sql_constraints = [
+        ('name_unique', 'UNIQUE(name)', "Un cours avec ce titre existe déjà."),
+    ]
+
     # Le libellé lisible : affiché dans les messages d'erreur, les journaux, l'interface technique
     _description = 'Cours'
+
+    
 
     # required=True : obligatoire dans l'interface ET contrainte NOT NULL en base
     name = fields.Char(string='Titre', required=True)
@@ -45,3 +55,24 @@ class Course(models.Model):
     # 2e argument : le nom du Many2one DANS le modèle cible qui pointe vers nous
     # → aucune colonne en base : Odoo fait un SELECT ... WHERE course_id = <id>
     session_ids = fields.One2many('openacademy.session', 'course_id', string='Sessions')
+
+    def copy(self, default=None):
+        # default peut être None : on en fait un dictionnaire (copie, pour ne pas
+        # modifier le dictionnaire de l'appelant).
+        default = dict(default or {})
+
+        # Si l'appelant a déjà imposé un nom, on le respecte.
+        if 'name' not in default:
+            base_name = f"Copie de {self.name}"
+
+            # --- Version de base : ---
+            # default['name'] = base_name
+
+            # --- Bonus : numéroter si le nom existe déjà ---
+            # =like : comme LIKE en SQL, sensible à la casse, sans ajouter de % automatiquement.
+            # On compte les cours qui s'appellent "Copie de X" ou "Copie de X (n)".
+            count = self.search_count([('name', '=like', f"{base_name}%")])
+            default['name'] = base_name if count == 0 else f"{base_name} ({count + 1})"
+
+        # super() fait la vraie copie, avec nos valeurs par défaut
+        return super().copy(default)
