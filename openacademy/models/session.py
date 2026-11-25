@@ -1,8 +1,13 @@
-from odoo import fields, models
+from odoo import fields, models, api
 
 
 class Session(models.Model):
     _name = 'openacademy.session'
+
+    _sql_constraints = [
+        ('name_unique', 'UNIQUE(name)', "Une session avec ce nom existe déjà."),
+    ]
+
     _description = 'Session de formation'
 
     name = fields.Char(required=True)
@@ -58,6 +63,14 @@ class Session(models.Model):
         copy=False,          # une session dupliquée repart en brouillon
     )
 
+    reference = fields.Char(
+        string='Référence',
+        readonly=True,       # attribuée par le système, jamais saisie
+        copy=False,          # une copie ne reprend pas la référence de l'original
+        default='Nouveau',   # valeur affichée tant que la session n'est pas enregistrée
+        index=True,          # on recherche souvent par référence
+    )
+
     # Convention Odoo : les méthodes appelées par des boutons commencent par action_.
     # self est un RECORDSET : depuis la liste, l'utilisateur peut sélectionner
     # plusieurs sessions et appeler l'action sur toutes en même temps.
@@ -75,3 +88,44 @@ class Session(models.Model):
 
     def action_set_draft(self):
         self.write({'state': 'draft'})
+    
+
+    # @api.constrains : la méthode est appelée après chaque create/write
+    # qui touche start_date OU end_date.
+    @api.constrains('start_date', 'end_date')
+    def _check_dates(self):
+        for session in self:
+            # On ne compare que si les deux dates sont remplies :
+            # une date vide (False) ne peut pas être comparée à une date.
+            if session.start_date and session.end_date \
+                    and session.end_date < session.start_date:
+                # ValidationError : annule l'enregistrement et affiche le message
+                raise ValidationError(
+                    f"La session « {session.name} » se termine avant de commencer."
+                )
+
+    # Bonus : pas deux sessions du même cours le même jour
+    @api.constrains('course_id', 'start_date')
+    def _check_unique_course_date(self):
+        for session in self:
+            duplicate = self.search_count([
+                ('id', '!=', session.id),                     # pas soi-même !
+                ('course_id', '=', session.course_id.id),
+                ('start_date', '=', session.start_date),
+            ])
+            if duplicate:
+                raise ValidationError(
+                    "Une session de ce cours commence déjà à cette date."
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # vals_list : une liste de dictionnaires (une création peut en faire plusieurs d'un coup)
+        for vals in vals_list:
+            # On n'écrase pas une référence fournie explicitement (import, autre module)
+            if vals.get('reference', 'Nouveau') == 'Nouveau':
+                # next_by_code : lit la séquence dont le code est 'openacademy.session',
+                # renvoie le prochain numéro formaté ("SESS/2026/0007") et incrémente le compteur.
+                vals['reference'] = self.env['ir.sequence'].next_by_code('openacademy.session')
+        # super() fait la vraie création, avec les références ajoutées
+        return super().create(vals_list)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    noupdate="1" : la séquence est créée à l'installation, puis plus jamais rechargée.
+    Sans cela, chaque mise à jour du module réinitialiserait sa configuration
+    (et un administrateur qui aurait changé le préfixe perdrait sa modification).
+-->
+<odoo noupdate="1">
+    <record id="seq_openacademy_session" model="ir.sequence">
+        <field name="name">Session de formation</field>
+        <!-- code : la "clé" utilisée dans next_by_code(). Convention : le nom du modèle. -->
+        <field name="code">openacademy.session</field>
+        <!-- %(year)s est remplacé par l'année en cours à chaque nouveau numéro -->
+        <field name="prefix">SESS/%(year)s/</field>
+        <!-- padding : nombre de chiffres, complétés par des zéros (1 → 0001) -->
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>   <!-- partagée par toutes les sociétés -->
+    </record>
+</odoo>

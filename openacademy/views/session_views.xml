@@ -35,7 +35,12 @@
         <field name="model">openacademy.session</field>
         <field name="arch" type="xml">
             <list>
+                <field name="reference"/>
                 <!-- Une colonne par champ, dans l'ordre d'affichage -->
+                <field name="state" widget="badge" decoration-info="state == 'draft'" 
+                    decoration-success="state == 'done'"
+                    decoration-danger="state == 'cancel'"
+                    decoration-warning="state == 'confirm'"/>
                 <field name="name"/>
                 <field name="course_id"/>        <!-- Many2one : affiche le nom du cours -->
                 <field name="start_date"/>
@@ -51,10 +56,40 @@
         <field name="model">openacademy.session</field>
         <field name="arch" type="xml">
             <form string="Session">
+                <!-- header : la barre au-dessus de la feuille, pour les boutons et l'état -->
+                <header>
+                    <!--
+                        type="object" : appelle la méthode Python du même nom.
+                        invisible     : expression évaluée sur l'enregistrement affiché.
+                                        Le bouton est CACHÉ quand l'expression est vraie.
+                        class="btn-primary" : le bouton principal, mis en évidence (violet)
+                    -->
+                    <button name="action_confirm" type="object" string="Confirmer"
+                            class="btn-primary" invisible="state != 'draft'"/>
+
+                    <button name="action_done" type="object" string="Terminer"
+                            class="btn-primary" invisible="state != 'confirm'"/>
+
+                    <!-- "not in" : visible en brouillon ET en confirmé -->
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state not in ('draft', 'confirm')"/>
+
+                    <button name="action_set_draft" type="object" string="Remettre en brouillon"
+                            invisible="state != 'cancel'"/>
+
+                    <!--
+                        widget="statusbar" : affiche l'état comme une suite d'étapes, à droite.
+                        statusbar_visible  : les étapes toujours affichées. "cancel" n'y est pas :
+                                            il n'apparaît que si la session est annulée.
+                        Le champ étant readonly, l'utilisateur ne peut pas cliquer sur les étapes.
+                    -->
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done"/>
+                </header>
                 <!-- sheet : la "feuille" blanche centrée, style document -->
                 <sheet>
                     <!-- oe_title : le grand titre en haut du formulaire -->
                     <div class="oe_title">
+                        <div class="text-muted"><field name="reference"/></div>
                         <h1><field name="name" placeholder="Nom de la session"/></h1>
                     </div>
 
@@ -86,6 +121,7 @@
                 <!-- Chaque <field> devient une proposition quand on tape dans la barre :
                     "Rechercher Nom pour : …", "Rechercher Cours pour : …" -->
                 <field name="name"/>
+                <field name="reference"/>
                 <field name="course_id"/>
 
                 <!-- Un filtre prédéfini : un domaine appliqué en un clic -->
