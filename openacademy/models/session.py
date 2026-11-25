@@ -43,3 +43,35 @@ class Session(models.Model):
     # deux sources de vérité qui finiraient par diverger.
     # related : Odoo lit course_id.level à chaque affichage.
     level = fields.Selection(related='course_id.level', string='Niveau')
+
+    state = fields.Selection(
+        selection=[
+            ('draft', 'Brouillon'),
+            ('confirm', 'Confirmé'),
+            ('done', 'Terminé'),
+            ('cancel', 'Annulé'),
+        ],
+        string='État',
+        default='draft',     # toute nouvelle session commence en brouillon
+        required=True,
+        readonly=True,       # impossible à modifier à la main : seuls les boutons changent l'état
+        copy=False,          # une session dupliquée repart en brouillon
+    )
+
+    # Convention Odoo : les méthodes appelées par des boutons commencent par action_.
+    # self est un RECORDSET : depuis la liste, l'utilisateur peut sélectionner
+    # plusieurs sessions et appeler l'action sur toutes en même temps.
+
+    def action_confirm(self):
+        # write() sur le recordset entier : une seule requête SQL pour tous les enregistrements.
+        # Équivalent à "for rec in self: rec.state = 'confirm'", en plus efficace.
+        self.write({'state': 'confirm'})
+
+    def action_done(self):
+        self.write({'state': 'done'})
+
+    def action_cancel(self):
+        self.write({'state': 'cancel'})
+
+    def action_set_draft(self):
+        self.write({'state': 'draft'})

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="session_action" model="ir.actions.act_window">
+        <field name="name">Sessions</field>
+        <field name="res_model">openacademy.session</field>
+        <field name="view_mode">kanban,list,form,calendar,graph</field>
+    </record>
+
+    <record id="session_action_upcoming" model="ir.actions.act_window">
+        <field name="name">Sessions à venir</field>
+        <field name="res_model">openacademy.session</field>
+        <field name="view_mode">list,form,calendar</field>
+
+        <field name="domain">
+            [('start_date', '>=', context_today().strftime('%Y-%m-%d'))]
+        </field>
+
+        <field name="context">
+            {'search_default_group_course': 1}
+        </field>
+    </record>
+
+    <record id="session_action_new" model="ir.actions.act_window">
+        <field name="name">Nouvelle session</field>
+        <field name="res_model">openacademy.session</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+    
+
+    <record id="session_view_list" model="ir.ui.view">
+        <!-- name : libre, mais la convention est <modèle>.<type de vue> -->
+        <field name="name">openacademy.session.list</field>
+        <!-- model : le modèle auquel cette vue s'applique -->
+        <field name="model">openacademy.session</field>
+        <field name="arch" type="xml">
+            <list>
+                <!-- Une colonne par champ, dans l'ordre d'affichage -->
+                <field name="name"/>
+                <field name="course_id"/>        <!-- Many2one : affiche le nom du cours -->
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="duration"/>
+                <field name="instructor_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="session_view_form" model="ir.ui.view">
+        <field name="name">openacademy.session.form</field>
+        <field name="model">openacademy.session</field>
+        <field name="arch" type="xml">
+            <form string="Session">
+                <!-- sheet : la "feuille" blanche centrée, style document -->
+                <sheet>
+                    <!-- oe_title : le grand titre en haut du formulaire -->
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nom de la session"/></h1>
+                    </div>
+
+                    <!-- Un group contenant deux groups = deux colonnes côte à côte.
+                        Dans un group, chaque champ est affiché avec son libellé à gauche. -->
+                    <group>
+                        <group>
+                            <field name="course_id"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                        <group>
+                            <field name="duration"/>
+                            <field name="instructor_id"/>
+                            <!-- many2many_tags : des étiquettes plutôt qu'un tableau -->
+                            <field name="attendee_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="session_view_search" model="ir.ui.view">
+        <field name="name">openacademy.session.search</field>
+        <field name="model">openacademy.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <!-- Chaque <field> devient une proposition quand on tape dans la barre :
+                    "Rechercher Nom pour : …", "Rechercher Cours pour : …" -->
+                <field name="name"/>
+                <field name="course_id"/>
+
+                <!-- Un filtre prédéfini : un domaine appliqué en un clic -->
+                <filter name="filter_basic" string="Niveau basique"
+                        domain="[('level', '=', 'basic')]"/>
+
+                <!-- Filtre dynamique : uid = l'id de l'utilisateur connecté -->
+                <filter name="filter_my_courses" string="Mes cours"
+                        domain="[('course_id.responsible_id', '=', uid)]"/>
+
+                <!-- Regroupement : un filtre avec un context group_by -->
+                <group>
+                    <filter name="group_course" string="Cours"
+                            context="{'group_by': 'course_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="session_view_calendar" model="ir.ui.view">
+        <field name="name">openacademy.session.calendar</field>
+        <field name="model">openacademy.session</field>
+        <field name="arch" type="xml">
+            <!-- date_start / date_stop : les champs qui donnent le début et la fin de l'événement
+                color : une couleur par cours, pour s'y retrouver
+                mode  : la vue affichée par défaut (day, week, month) -->
+            <calendar date_start="start_date" date_stop="end_date"
+                    color="course_id" mode="month">
+                <field name="name"/>
+                <field name="instructor_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="session_view_graph" model="ir.ui.view">
+        <field name="name">openacademy.session.graph</field>
+        <field name="model">openacademy.session</field>
+        <field name="arch" type="xml">
+            <!-- type : bar, line ou pie
+                Un champ sans type="measure" = un axe de regroupement.
+                Sans mesure, Odoo compte les enregistrements ("Count"). -->
+            <graph type="bar">
+                <field name="course_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="session_view_kanban" model="ir.ui.view">
+        <field name="name">openacademy.session.kanban</field>
+        <field name="model">openacademy.session</field>
+        <field name="arch" type="xml">
+            <!--
+                default_group_by : les colonnes. Ici une colonne par cours.
+                Glisser une carte dans une autre colonne fait un write({'course_id': ...}).
+            -->
+            <kanban default_group_by="course_id">
+                <templates>
+                    <!-- "card" : le modèle de chaque carte (Odoo 18) -->
+                    <t t-name="card">
+                        <!-- Classes Bootstrap pour la mise en forme -->
+                        <field name="name" class="fw-bold fs-5"/>
+                        <div class="text-muted">
+                            <field name="start_date"/> → <field name="end_date"/>
+                        </div>
+                        <field name="instructor_id"/>
+                        <!-- Les mêmes widgets que dans un formulaire -->
+                        <field name="attendee_ids" widget="many2many_tags"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+</odoo>

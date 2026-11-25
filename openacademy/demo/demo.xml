@@ -1,30 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
-<!--
-          <record id="object0" model="openacademy.openacademy">
-            <field name="name">Object 0</field>
-            <field name="value">0</field>
-          </record>
+    <!-- ===== Cours ===== -->
+    <!-- L'id XML doit être unique dans le module. Préfixe "demo_" : on sait d'où ça vient. -->
+    <record id="demo_course_python" model="openacademy.course">
+        <field name="name">Python pour débutants</field>
+        <field name="level">basic</field>
+        <field name="description">Les bases de la programmation en Python.</field>
+    </record>
+    <record id="demo_course_sql" model="openacademy.course">
+        <field name="name">SQL</field>
+        <field name="level">medium</field>
+    </record>
+    <record id="demo_course_odoo" model="openacademy.course">
+        <field name="name">Développement Odoo</field>
+        <field name="level">advanced</field>
+    </record>
 
-          <record id="object1" model="openacademy.openacademy">
-            <field name="name">Object 1</field>
-            <field name="value">10</field>
-          </record>
+    <!-- ===== Contacts ===== -->
+    <!-- Au chapitre 5, les contacts sont encore des openacademy.contact.
+         Au chapitre 7, remplacez le modèle par res.partner et ajoutez
+         <field name="is_instructor" eval="True"/> aux professeurs. -->
+    <record id="demo_teacher_1" model="openacademy.contact"><field name="name">Diana Padilla</field></record>
+    <record id="demo_teacher_2" model="openacademy.contact"><field name="name">Lester Vaughn</field></record>
 
-          <record id="object2" model="openacademy.openacademy">
-            <field name="name">Object 2</field>
-            <field name="value">20</field>
-          </record>
+    <record id="demo_student_1" model="openacademy.contact"><field name="name">Alice Martin</field></record>
+    <record id="demo_student_2" model="openacademy.contact"><field name="name">Bruno Lambert</field></record>
+    <record id="demo_student_3" model="openacademy.contact"><field name="name">Chloé Dubois</field></record>
+    <record id="demo_student_4" model="openacademy.contact"><field name="name">David Peeters</field></record>
+    <record id="demo_student_5" model="openacademy.contact"><field name="name">Emma Janssens</field></record>
 
-          <record id="object3" model="openacademy.openacademy">
-            <field name="name">Object 3</field>
-            <field name="value">30</field>
-          </record>
+    <!-- ===== Sessions ===== -->
+    <record id="demo_session_python_1" model="openacademy.session">
+        <field name="name">Python — session 1</field>
+        <!-- ref : la valeur d'un Many2one, par l'XML ID de l'enregistrement visé -->
+        <field name="course_id" ref="demo_course_python"/>
+        <field name="instructor_id" ref="demo_teacher_1"/>
+        <!-- eval : une expression Python évaluée au chargement.
+             DateTime et relativedelta sont disponibles : la date reste toujours "récente". -->
+        <field name="start_date" eval="DateTime.today()"/>
+        <field name="duration">3</field>
+        <!-- Command.set : "la liste vaut exactement ces enregistrements"
+             ref('...') : convertit un XML ID en id numérique -->
+        <field name="attendee_ids" eval="[Command.set([
+            ref('demo_student_1'), ref('demo_student_2'), ref('demo_student_3')])]"/>
+    </record>
 
-          <record id="object4" model="openacademy.openacademy">
-            <field name="name">Object 4</field>
-            <field name="value">40</field>
-          </record>
--->
-    </data>
+    <record id="demo_session_python_2" model="openacademy.session">
+        <field name="name">Python — session 2</field>
+        <field name="course_id" ref="demo_course_python"/>
+        <field name="instructor_id" ref="demo_teacher_1"/>
+        <field name="start_date" eval="DateTime.today() + relativedelta(months=1)"/>
+        <field name="duration">3</field>
+        <field name="attendee_ids" eval="[Command.set([ref('demo_student_4')])]"/>
+    </record>
+
+    <record id="demo_session_sql" model="openacademy.session">
+        <field name="name">SQL — session 1</field>
+        <field name="course_id" ref="demo_course_sql"/>
+        <field name="instructor_id" ref="demo_teacher_2"/>
+        <field name="start_date" eval="DateTime.today() + relativedelta(weeks=2)"/>
+        <field name="duration">2</field>
+        <field name="attendee_ids" eval="[Command.set([
+            ref('demo_student_2'), ref('demo_student_5')])]"/>
+    </record>
+
+    <record id="demo_session_odoo" model="openacademy.session">
+        <field name="name">Odoo — session 1</field>
+        <field name="course_id" ref="demo_course_odoo"/>
+        <field name="instructor_id" ref="demo_teacher_2"/>
+        <field name="start_date" eval="DateTime.today() - relativedelta(months=1)"/>
+        <field name="duration">5</field>
+        <field name="attendee_ids" eval="[Command.set([
+            ref('demo_student_1'), ref('demo_student_3'), ref('demo_student_5')])]"/>
+    </record>
 </odoo>

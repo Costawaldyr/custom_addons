@@ -19,6 +19,10 @@
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'views/session_views.xml',          # 2. vues et actions
+        'views/course_views.xml',         
+        'views/contact_views.xml',
+        'views/menus.xml',                 # 3. menus : ils référencent les actions → en dernier
     ],
     # only loaded in demonstration mode
     'demo': [

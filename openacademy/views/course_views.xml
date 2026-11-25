@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Une action "fenêtre" : ouvrir un modèle dans des vues.
+        id         : l'identifiant XML, utilisé par le menu (action="course_action")
+        name       : le titre affiché en haut de l'écran (fil d'Ariane)
+        res_model  : le modèle à afficher
+        view_mode  : les types de vues disponibles, dans l'ordre (la 1re s'ouvre par défaut)
+    -->
+    <record id="course_action" model="ir.actions.act_window">
+        <field name="name">Cours</field>
+        <field name="res_model">openacademy.course</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    
+
+    <record id="course_view_form" model="ir.ui.view">
+        <field name="name">openacademy.course.form</field>
+        <field name="model">openacademy.course</field>
+        <field name="arch" type="xml">
+        
+            <form string="Cours">
+
+                <header>
+                    <!--
+                        type="action" : ouvre l'action par son XML ID.
+                        context : default_course_id pré-remplit le champ course_id de la session.
+                                "id" est l'id du cours affiché.
+                    -->
+                    <button name="%(openacademy.session_action_new)d" type="action"
+                            string="Nouvelle session" class="btn-primary"
+                            context="{'default_course_id': id}"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Titre du cours"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="level"/>
+                        </group>
+                        <group>
+                            <field name="responsible_id"/>
+                        </group>
+                    </group>
+
+                    <!-- notebook = la barre d'onglets, page = un onglet -->
+                    <notebook>
+                        <page string="Description" name="description">
+                            <!-- Hors d'un group, le champ prend toute la largeur, sans libellé -->
+                            <field name="description" placeholder="Décrivez le cours…"/>
+                        </page>
+                        <page string="Sessions" name="sessions">
+                            <!-- Un One2many dans un formulaire : une sous-liste éditable.
+                                On définit ici les colonnes à afficher, sinon Odoo prend
+                                la vue liste des sessions (qui contient la colonne "Cours",
+                                inutile puisqu'on est déjà dans le cours). -->
+                            <field name="session_ids">
+                                <list editable="bottom">   <!-- édition directe dans la ligne -->
+                                    <field name="name"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="instructor_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+</odoo>
