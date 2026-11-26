@@ -2,5 +2,4 @@
 
 from . import course
 from . import session
-from . import contact
-
+from . import res_partner
