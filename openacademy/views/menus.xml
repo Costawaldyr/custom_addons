@@ -9,6 +9,12 @@
     -->
     <menuitem id="menu_course"  name="Cours"    parent="menu_root" action="course_action"  sequence="10"/>
     <menuitem id="menu_session" name="Sessions" parent="menu_root" action="session_action" sequence="20"/>
+
+    <!--
+        On réutilise l'action standard des contacts, définie dans le module "contacts".
+        Le préfixe "contacts." indique le module qui la définit.
+        → il faut ajouter 'contacts' dans les depends du manifest.
+    -->
     <menuitem id="menu_contact" name="Contacts" parent="menu_root" action="contact_action" sequence="30"/>
    
     <!-- menus.xml : un sous-menu sous Sessions -->

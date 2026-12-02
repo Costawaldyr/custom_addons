@@ -10,6 +10,13 @@ class Session(models.Model):
 
     _description = 'Session de formation'
 
+    # _name ET _inherit : on garde NOTRE modèle (openacademy.session),
+    # et on y ajoute le comportement des deux mixins.
+    # mail.thread         : messages, abonnés, suivi des modifications
+    # mail.activity.mixin : activités planifiées (appel, réunion, à faire…)
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+   
+
     name = fields.Char(required=True)
 
     # Date et non Datetime : une session commence un jour, l'heure n'a pas d'importance ici.
@@ -30,17 +37,20 @@ class Session(models.Model):
         'openacademy.course', string='Cours', required=True, ondelete='cascade',
     )
 
-    # Un professeur par session ; un professeur donne plusieurs sessions.
-    instructor_id = fields.Many2one('openacademy.contact', string='Professeur')
+    # Le professeur est maintenant un res.partner.
+    # domain : seuls les contacts cochés "professeur" sont proposés dans la liste déroulante.
+    # C'est un filtre d'INTERFACE : il ne valide pas les données écrites par du code.
+    instructor_id = fields.Many2one(
+        'res.partner',
+        string='Professeur',
+        domain=[('is_instructor', '=', True)],
+    )
 
-    # Plusieurs participants par session, plusieurs sessions par participant.
-    # On NOMME la table de jonction pour pouvoir déclarer le même lien
-    # de l'autre côté (dans contact.py) avec la même table.
     attendee_ids = fields.Many2many(
-        'openacademy.contact',
-        relation='openacademy_session_contact_rel',
-        column1='session_id',     # la colonne qui contient l'id de LA SESSION
-        column2='contact_id',     # la colonne qui contient l'id DU CONTACT
+        'res.partner',
+        relation='openacademy_session_partner_rel',   # nouveau nom de table : nouveau modèle cible
+        column1='session_id',
+        column2='partner_id',
         string='Participants',
     )
 
@@ -49,6 +59,8 @@ class Session(models.Model):
     # related : Odoo lit course_id.level à chaque affichage.
     level = fields.Selection(related='course_id.level', string='Niveau')
 
+     # tracking=True : chaque modification de ce champ est notée dans le chatter
+    # ("État : Brouillon → Confirmé"), avec l'auteur et la date.
     state = fields.Selection(
         selection=[
             ('draft', 'Brouillon'),
@@ -60,7 +72,8 @@ class Session(models.Model):
         default='draft',     # toute nouvelle session commence en brouillon
         required=True,
         readonly=True,       # impossible à modifier à la main : seuls les boutons changent l'état
-        copy=False,          # une session dupliquée repart en brouillon
+        copy=False, 
+        tracking=True,         # une session dupliquée repart en brouillon
     )
 
     reference = fields.Char(

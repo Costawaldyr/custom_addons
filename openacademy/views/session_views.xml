@@ -109,6 +109,8 @@
                         </group>
                     </group>
                 </sheet>
+                <!-- APRÈS la sheet, au même niveau : Odoo l'affiche à droite (grand écran) ou en dessous -->
+                <chatter/>
             </form>
         </field>
     </record>

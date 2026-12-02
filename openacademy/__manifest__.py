@@ -14,15 +14,15 @@
     'version': '18.0.1.0.0',
 
     # any module necessary for this one to work correctly
-    'depends': ['base'],
+    'depends': ['base', 'contacts', 'mail'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
         'data/sequence.xml',          # données : avant ou après les vues, peu importe ici
         'views/session_views.xml',          # 2. vues et actions
-        'views/course_views.xml',         
-        'views/contact_views.xml',
+        'views/course_views.xml', 
+        'views/res_partner_views.xml',       
         'views/menus.xml',                 # 3. menus : ils référencent les actions → en dernier
     ],
     # only loaded in demonstration mode
