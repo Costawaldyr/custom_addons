@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_purchase_request_librarian,purchase.request.librarian,model_biblio_purchase_request,group_purchase_request_librarian,1,1,1,0
+access_purchase_request_manager,purchase.request.manager,model_biblio_purchase_request,group_purchase_request_manager,1,1,1,1
